@@ -203,7 +203,11 @@ What the package is built and tested for, so that a record of a run can be read 
   to the exact commit tested, not to every revision of the package.
 - **Operating systems run through this harness.** macOS on Apple silicon and Linux on GitHub's
   Ubuntu runner. The first Linux clean-install run passed at commit `20bb3c3`
-  ([CI run](https://github.com/wangxuzhou666-arch/catalog-sync/actions/runs/40611665918)).
+  ([CI run](https://github.com/wangxuzhou666-arch/catalog-sync/actions/runs/40611665918)): its
+  `acceptance` job passed while the run as a whole failed, because its three `test` jobs failed. At
+  commit `0e0299b` every job of
+  [CI run 40616941446](https://github.com/wangxuzhou666-arch/catalog-sync/actions/runs/40616941446)
+  passed, and the harness reported `18 PASS, 0 FAIL, 0 NOT_RUN`.
 - **Entities.** `material` and `supplier`, both with the built-in schemas; a connector can declare
   its own schema.
 - **Sinks.** `jsonl`, `csv`, `sqlite`, `postgres` (needs the `postgres` extra) and `http` (your

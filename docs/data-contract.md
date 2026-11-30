@@ -443,7 +443,9 @@ target, so they need the same access control. An empty target has nothing to cop
 `backup: nothing stored yet`.
 
 **The audit log** is `<workspace>/audit.jsonl`, append-only, created `0600`, one JSON line per
-command that touches data (`login`, `pull`, `normalize`, `load`, `run`, `cache_purge`). A line has:
+command that touches data (`login`, `pull`, `normalize`, `load`, `run`, `cache_purge`). A
+`normalize` whose mapping, or a `load` whose input file, is refused while it is being read writes
+no line. A line has:
 `ts`, `command`, `outcome` (`ok`, `ok_with_failures`, `failed`, `dry_run`, `interrupted`,
 `error:<ExceptionClass>`), `source`, `run_id`, `profile`, `counts` (integers only), the sha256 of
 the compliance declaration in force, a hash of the credential's token id, and the sinks written.

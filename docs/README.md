@@ -316,7 +316,7 @@ Return to the [synthetic demo](#try-the-synthetic-demo) to evaluate the workflow
 | Destinations | JSONL, CSV, SQLite, Postgres and HTTP. HTTP is validated against the included reference receiver; CSV has contract-test coverage, not the full acceptance scenarios. |
 | Missing values | Explicit fallback and empty-value policies; no inferred values. |
 | Access | No generic HTML scraping, JavaScript request-signature generation, CAPTCHA or unattended second-factor handling. |
-| Release evidence | Original frozen candidate: 18 local acceptance checks passed. Public-candidate GitHub CI is pending; see [tested environments and provenance](../docs/acceptance.md). |
+| Release evidence | For commit `0e0299b`, [CI run 40616941446](https://github.com/wangxuzhou666-arch/catalog-sync/actions/runs/40616941446) passed: lint, type checks and the test suite on Python 3.11, 3.12 and 3.13; the Postgres sink against `postgres:16`; the clean-install acceptance harness on Linux with Python 3.12 (`18 PASS, 0 FAIL, 0 NOT_RUN`); and the Docker demo. See [tested environments and provenance](../docs/acceptance.md). |
 
 Docker packages the runtime. Source permissions, connector adaptation and receiver compatibility
 still need to be configured and validated for your system.

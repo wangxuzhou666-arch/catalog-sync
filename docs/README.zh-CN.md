@@ -267,7 +267,7 @@ $ uv run catalog-sync init
 | 目标 | JSONL、CSV、SQLite、Postgres、HTTP。HTTP 已验证仓内参考接收端；CSV 有契约测试，未覆盖完整验收场景。 |
 | 缺失值 | 按显式规则使用后备字段或保留为空，不推测数据。 |
 | 访问方式 | 不支持通用 HTML 抓取、生成 JavaScript 请求签名、验证码或无人处理的二次验证。 |
-| 发布证据 | 原冻结候选的本地 18 项验收通过；公开候选的 GitHub CI 待运行。见[已测环境与版本说明](../docs/acceptance.md)。 |
+| 发布证据 | 提交 `0e0299b` 的 [CI 运行 40616941446](https://github.com/wangxuzhou666-arch/catalog-sync/actions/runs/40616941446) 全部通过：Python 3.11、3.12、3.13 上的 lint、类型检查和测试套件；Postgres 目标端对 `postgres:16` 的测试；Linux、Python 3.12 上的全新安装验收（`18 PASS, 0 FAIL, 0 NOT_RUN`）；以及 Docker 演示。见[已测环境与版本说明](../docs/acceptance.md)。 |
 
 Docker 打包运行环境。来源权限、连接器适配和接收端兼容性，仍需按你的系统配置和验证。
 
