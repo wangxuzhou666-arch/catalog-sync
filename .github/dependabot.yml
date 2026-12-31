@@ -21,3 +21,10 @@ updates:
     groups:
       docker-minor-and-patch:
         update-types: [minor, patch]
+  - package-ecosystem: docker-compose
+    directory: /deploy
+    schedule:
+      interval: monthly
+    groups:
+      docker-compose-minor-and-patch:
+        update-types: [minor, patch]

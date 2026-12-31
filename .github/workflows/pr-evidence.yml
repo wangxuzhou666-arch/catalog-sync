@@ -1,0 +1,29 @@
+name: PR evidence
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened, ready_for_review, converted_to_draft]
+permissions: {}
+jobs:
+  pr-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check the title and evidence without running PR code
+        shell: python
+        run: |
+          import json, os, re, sys
+
+          with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as stream:
+              pr = json.load(stream)["pull_request"]
+          if pr["user"]["login"] == "dependabot[bot]" and pr["head"]["repo"] and pr["head"]["repo"]["full_name"] == os.environ["GITHUB_REPOSITORY"]:
+              sys.exit(0)
+          body = re.sub(r"<!--.*?-->", "", pr["body"] or "", flags=re.S)
+          fields = ("Scope", "Risk", "Carryover", "Change", "Reason", "Verification",
+                    "Review", "Negative test", "Exceptions", "Owner")
+          for field in fields:
+              match = re.search(r"(?mi)^- " + re.escape(field) + r":[ \t]*(\S[^\r\n]*)", body)
+              if not match or match[1].strip().lower() in {"tbd", "todo", "-", "..."}:
+                  sys.exit("Missing evidence for " + field)
+          if not re.fullmatch(r"(feat|fix|docs|chore|refactor|test|ci|perf|build|revert)(\([^)]+\))?!?: .+", pr["title"]):
+              sys.exit("Use a conventional commit title")
