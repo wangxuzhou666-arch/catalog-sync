@@ -75,7 +75,7 @@ services:
   # `docker buildx imagetools inspect postgres:16` and replace it. postgres-init.sh creates the
   # restricted role and schema catalog-sync loads into, on the first start of an empty volume.
   postgres:
-    image: postgres:16@sha256:9e2cf6287f25c3151f4c9421ccce2b17f3e60061c111a29165e0d2cdd9ff0a97
+    image: postgres:19@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8
     # Only the scheduler is on this network, and the network has no way out. The entrypoint drops from
     # root to the postgres user by itself; nothing in the container needs to gain privileges.
     networks: [warehouse]
