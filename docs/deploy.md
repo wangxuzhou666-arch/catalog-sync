@@ -263,7 +263,23 @@ platform, whose own backups are the way back for the HTTP sink.
 
 ### Upgrading the image
 
-The state stays in the volume; only the image changes:
+These steps cover application changes with the same Postgres major version. Before running
+`up`, check the database image in the new Compose file against the existing cluster. If the
+major versions differ, stop here. Rebuilding the application cannot upgrade a data directory
+or roll it back. Never remove a persistent volume to resolve a version mismatch.
+
+For a database upgrade, retain the original cluster and a verified recovery point. Rehearse
+a logical restore to a fresh target with the required roles, grants and extensions. Pause all
+writers before the final export, verify the restored data and test the application as its
+restricted role before switching. Keep the old cluster offline or read-only. Before new writes,
+rollback means switching back to the original cluster. After new writes, stop both sides
+and reconcile the changes first. Without a verified replay or recovery plan, do not cut over.
+
+CI tests the Postgres sink and installed packages on both versions. The synthetic drill in
+`tools/postgres-rehearsal.sh` uses isolated containers, a small table and a known replayable
+change. It cannot certify a real database, its extensions or its recovery time.
+
+For an application-only update the state stays in the volume:
 
 ```console
 $ git pull

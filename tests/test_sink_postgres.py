@@ -794,13 +794,33 @@ def test_the_backup_table_has_the_key_as_primary_key_and_no_foreign_keys(
     sink.open()
     receipt = sink.backup()
     assert receipt.table is not None
-    constraints = query(
-        postgres_dsn,
-        "SELECT contype FROM pg_constraint WHERE conrelid = %s::regclass ORDER BY contype",
-        qualified_name(postgres_schema, receipt.table),
-    )
-    assert constraints == [("p",)], "a primary key, and nothing that could cascade"
+    backup = qualified_name(postgres_schema, receipt.table)
+    assert_backup_constraints(postgres_dsn, backup)
     assert child not in receipt.table
+
+    run(
+        postgres_dsn,
+        f"ALTER TABLE {backup} ADD FOREIGN KEY (source, source_id) "
+        f"REFERENCES {target(sink)} (source, source_id) ON DELETE CASCADE",
+    )
+    with pytest.raises(AssertionError, match="unexpected backup constraints"):
+        assert_backup_constraints(postgres_dsn, backup)
+
+
+def assert_backup_constraints(dsn: str, backup: str) -> None:
+    constraints = query(
+        dsn,
+        "SELECT c.contype, ARRAY(SELECT a.attname::text "
+        "FROM unnest(c.conkey) WITH ORDINALITY AS k(num, pos) "
+        "JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = k.num ORDER BY k.pos) "
+        "FROM pg_constraint c WHERE c.conrelid = %s::regclass ORDER BY 1, 2",
+        backup,
+    )
+    expected = [("p", ["source", "source_id"])]
+    # Postgres 18+ also records the key columns' NOT NULL constraints in pg_constraint.
+    if query(dsn, "SELECT current_setting('server_version_num')::int >= 180000") == [(True,)]:
+        expected = [("n", ["source"]), ("n", ["source_id"]), *expected]
+    assert constraints == expected, "unexpected backup constraints"
 
 
 @pg

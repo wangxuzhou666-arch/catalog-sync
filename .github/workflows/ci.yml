@@ -105,14 +105,23 @@ jobs:
   # The Postgres sink against a real server. The test job skips these tests (no server, no
   # driver); this job exists to run them, so a skip here is a failure (CATALOG_SYNC_REQUIRE_POSTGRES).
   postgres:
+    name: ${{ matrix.db.suite }} (${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.11", "3.13"]
+        # Preserve the existing required check names on the supported baseline.
+        db: &databases
+          - suite: postgres
+            acceptance: acceptance
+            image: &pg16 postgres:16@sha256:9e2cf6287f25c3151f4c9421ccce2b17f3e60061c111a29165e0d2cdd9ff0a97
+          - suite: postgres19
+            acceptance: acceptance19
+            image: &pg19 postgres:19@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8
     services:
       postgres:
-        image: postgres:16
+        image: ${{ matrix.db.image }}
         env:
           POSTGRES_PASSWORD: postgres # a throw-away service container, reachable only from this job
         ports:
@@ -136,11 +145,16 @@ jobs:
   # and reference platform included, with a real Postgres. It names no connector and talks only to
   # 127.0.0.1 (uv fetches packages while building and installing). The report goes to the job summary.
   acceptance:
+    name: ${{ matrix.db.acceptance }}
+    strategy:
+      fail-fast: false
+      matrix:
+        db: *databases
     runs-on: ubuntu-latest
     timeout-minutes: 30
     services:
       postgres:
-        image: postgres:16
+        image: ${{ matrix.db.image }}
         env:
           POSTGRES_PASSWORD: postgres # a throw-away service container, reachable only from this job
         ports:
@@ -164,6 +178,17 @@ jobs:
           if [ -f "$RUNNER_TEMP/acceptance/acceptance-report.md" ]; then
             cat "$RUNNER_TEMP/acceptance/acceptance-report.md" >> "$GITHUB_STEP_SUMMARY"
           fi
+
+  postgres-rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Verify synthetic upgrade and rollback in isolated containers
+        env:
+          PG16_IMAGE: *pg16
+          PG19_IMAGE: *pg19
+        run: bash tools/postgres-rehearsal.sh
 
   # The container stack of docs/deploy.md, end to end: build the image, start the mocks, Postgres
   # and the scheduler, log in with the one-shot, wait for one successful cycle, and count the rows
