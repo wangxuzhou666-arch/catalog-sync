@@ -84,6 +84,9 @@ services:
     pids_limit: 256
     environment:
       POSTGRES_DB: catalog
+      # Newer images default to a versioned directory outside the existing volume.
+      # Keep the old volume root visible so an incompatible cluster fails startup.
+      PGDATA: /var/lib/postgresql/data
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in deploy/.env}
       CATALOG_SYNC_DB_PASSWORD: ${CATALOG_SYNC_DB_PASSWORD:?set it in deploy/.env}
     volumes:

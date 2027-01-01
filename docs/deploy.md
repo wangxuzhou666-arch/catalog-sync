@@ -357,6 +357,10 @@ restarts exit 1 and never exit 4, which a Docker restart policy cannot express.
   cannot create roles or databases, and has no rights on other schemas' tables. Never give the connection string of the
   administrator to the scheduler. The backup tables hold pre-load copies of rows: give them the access
   controls of the table.
+- **Postgres major upgrades.** The named volume stays mounted at `/var/lib/postgresql/data` and
+  `PGDATA` points to that same directory, including on images with versioned defaults. The smoke
+  test initializes an empty volume. For an existing cluster, plan and verify a separate major
+  upgrade before switching images. An incompatible data directory must stop startup.
 - **Keep the dependencies updated.** Python dependencies are locked (`uv.lock`) and the base images are pinned
   by digest, so a rebuild gets the same bytes; the price is that nothing updates itself. Put a rebuild on a
   calendar: `uv lock --upgrade`, new digests (`docker buildx imagetools inspect python:3.12-slim`, and the

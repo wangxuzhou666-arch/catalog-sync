@@ -192,6 +192,11 @@ jobs:
         run: $COMPOSE build
       - name: Start the source, the platform and the database
         run: $COMPOSE up -d --wait --wait-timeout 120 mock-saas mock-platform postgres
+      - name: Verify Postgres writes to the mounted warehouse
+        run: |
+          directory=$($COMPOSE exec -T postgres psql -U postgres -d catalog -Atc 'SHOW data_directory')
+          test "$directory" = /var/lib/postgresql/data
+          $COMPOSE exec -T postgres test -s "$directory/PG_VERSION"
       - name: Log in with the one-shot container
         run: $COMPOSE run --rm login
       - name: Start the scheduler and wait for one successful cycle
